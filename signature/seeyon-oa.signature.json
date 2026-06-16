@@ -1,0 +1,126 @@
+{
+  "$schema": "https://yome.work/schema/signature.json",
+  "domain": "seeyon-oa",
+  "signature_version": "0.1.0",
+  "label": { "zh": "致远 OA", "en": "Seeyon OA" },
+  "helpSummary": "probe, config.show, todo.list, todo.get, approve, workflow.status, workflow.start, user.find, attachment.download, raw.request",
+  "compactDocs": "seeyon-oa — 致远 OA connector\nConfig: set YOME_SEEYON_OA_BASE_URL plus token/username/password, or --config=<profile.json>\nRead: probe | todo.list | todo.get <todoId> | workflow.status <instanceId> | user.find <keyword>\nWrite: approve <todoId> --action=agree|reject|transfer|add-sign|withdraw --comment=... --confirm=true\nStart: workflow.start --template=<code> --form=@form.json --confirm=true\nFiles: attachment.download <fileId> --path=./file.bin\nDebug: raw.request GET /path [--query='{}']; non-GET requires --confirm=true or --dry-run=true",
+  "docs": {
+    "zh": "## seeyon-oa 命令 — 致远 OA\n\n### 配置\n通过环境变量或 profile JSON 配置连接：\n- YOME_SEEYON_OA_BASE_URL=https://oa.example.com\n- YOME_SEEYON_OA_TOKEN=<token> 或 YOME_SEEYON_OA_USERNAME / YOME_SEEYON_OA_PASSWORD\n- YOME_SEEYON_OA_CONFIG=./seeyon-profile.json\n\nprofile 可覆盖 endpoint 路径、HTTP 方法、token header，适配不同致远版本和客户二开接口。\n\n### 连接\nseeyon-oa probe [--dry-run]\nseeyon-oa config.show\n\n### 待办 / 审批\nseeyon-oa todo.list [关键词] [--limit=20] [--offset=0]\nseeyon-oa todo.get <todoId>\nseeyon-oa approve <todoId> --action=agree|reject|transfer|add-sign|withdraw --comment=<意见> --confirm=true\nseeyon-oa approve <todoId> --action=reject --comment=<意见> --dry-run=true\n\n### 流程\nseeyon-oa workflow.status <instanceId>\nseeyon-oa workflow.start --template=<模板编码> --form=@form.json [--title=<标题>] --confirm=true\n\n### 通讯录 / 附件\nseeyon-oa user.find <关键词> [--limit=20]\nseeyon-oa attachment.download <fileId> --path=<本地路径> [--force]\n\n### 调试接口\nseeyon-oa raw.request <METHOD> <path> [--body='<json>'] [--query='<json>'] [--headers='<json>'] [--confirm=true]\n\n安全规则：approve、workflow.start、raw.request 的非 GET 请求默认要求 --confirm=true；也可以用 --dry-run=true 只预览请求。",
+    "en": "## seeyon-oa command — Seeyon OA\n\n### Config\nConfigure with environment variables or a profile JSON:\n- YOME_SEEYON_OA_BASE_URL=https://oa.example.com\n- YOME_SEEYON_OA_TOKEN=<token>, or YOME_SEEYON_OA_USERNAME / YOME_SEEYON_OA_PASSWORD\n- YOME_SEEYON_OA_CONFIG=./seeyon-profile.json\n\nProfiles can override endpoint paths, HTTP methods, and token headers for different Seeyon versions and customer customizations.\n\n### Connection\nseeyon-oa probe [--dry-run]\nseeyon-oa config.show\n\n### Todos / Approvals\nseeyon-oa todo.list [keyword] [--limit=20] [--offset=0]\nseeyon-oa todo.get <todoId>\nseeyon-oa approve <todoId> --action=agree|reject|transfer|add-sign|withdraw --comment=<comment> --confirm=true\nseeyon-oa approve <todoId> --action=reject --comment=<comment> --dry-run=true\n\n### Workflows\nseeyon-oa workflow.status <instanceId>\nseeyon-oa workflow.start --template=<template_code> --form=@form.json [--title=<title>] --confirm=true\n\n### Users / Attachments\nseeyon-oa user.find <keyword> [--limit=20]\nseeyon-oa attachment.download <fileId> --path=<local_path> [--force]\n\n### Raw API Debugging\nseeyon-oa raw.request <METHOD> <path> [--body='<json>'] [--query='<json>'] [--headers='<json>'] [--confirm=true]\n\nSafety: approve, workflow.start, and non-GET raw.request require --confirm=true by default; use --dry-run=true to preview."
+  },
+  "commands": {
+    "probe": {
+      "usage": "seeyon-oa probe [--dry-run]",
+      "description": { "zh": "检查 OA 连接和认证是否可用", "en": "Check OA connectivity and authentication" },
+      "params": {
+        "dryRun": { "description": { "zh": "只展示将要请求的 URL", "en": "Preview request only" } },
+        "config": { "description": { "zh": "profile JSON 路径", "en": "Profile JSON path" } }
+      },
+      "since": "0.1.0"
+    },
+    "config.show": {
+      "usage": "seeyon-oa config.show [--config=<profile.json>]",
+      "description": { "zh": "显示当前配置，敏感字段会脱敏", "en": "Show effective config with secrets redacted" },
+      "params": {
+        "config": { "description": { "zh": "profile JSON 路径", "en": "Profile JSON path" } }
+      },
+      "since": "0.1.0"
+    },
+    "todo.list": {
+      "usage": "seeyon-oa todo.list [关键词] [--limit=20] [--offset=0]",
+      "description": { "zh": "查询待办列表", "en": "List pending OA todos" },
+      "positional": "keyword",
+      "params": {
+        "keyword": { "description": { "zh": "搜索关键词", "en": "Search keyword" } },
+        "limit": { "description": { "zh": "返回数量", "en": "Result limit" } },
+        "offset": { "description": { "zh": "偏移量", "en": "Offset" } },
+        "config": { "description": { "zh": "profile JSON 路径", "en": "Profile JSON path" } }
+      },
+      "since": "0.1.0"
+    },
+    "todo.get": {
+      "usage": "seeyon-oa todo.get <todoId>",
+      "description": { "zh": "读取待办/审批详情", "en": "Read todo/approval details" },
+      "positional": "todoId",
+      "params": {
+        "todoId": { "description": { "zh": "待办 ID", "en": "Todo ID" } },
+        "config": { "description": { "zh": "profile JSON 路径", "en": "Profile JSON path" } }
+      },
+      "since": "0.1.0"
+    },
+    "approve": {
+      "usage": "seeyon-oa approve <todoId> --action=<agree|reject|transfer|add-sign|withdraw> --comment=<意见> --confirm=true",
+      "description": { "zh": "处理审批", "en": "Handle an approval item" },
+      "positional": "todoId",
+      "params": {
+        "action": { "required": true, "description": { "zh": "审批动作", "en": "Approval action" }, "values": ["agree", "reject", "transfer", "add-sign", "withdraw"] },
+        "comment": { "description": { "zh": "审批意见", "en": "Approval comment" } },
+        "targetUserId": { "description": { "zh": "转办/加签目标用户", "en": "Target user for transfer/add-sign" } },
+        "confirm": { "description": { "zh": "确认执行写操作", "en": "Confirm mutating operation" } },
+        "dryRun": { "description": { "zh": "只预览请求，不执行", "en": "Preview request without sending it" } },
+        "config": { "description": { "zh": "profile JSON 路径", "en": "Profile JSON path" } }
+      },
+      "since": "0.1.0"
+    },
+    "workflow.status": {
+      "usage": "seeyon-oa workflow.status <instanceId>",
+      "description": { "zh": "查询流程实例状态", "en": "Get workflow instance status" },
+      "positional": "instanceId",
+      "params": {
+        "instanceId": { "description": { "zh": "流程实例 ID", "en": "Workflow instance ID" } },
+        "config": { "description": { "zh": "profile JSON 路径", "en": "Profile JSON path" } }
+      },
+      "since": "0.1.0"
+    },
+    "workflow.start": {
+      "usage": "seeyon-oa workflow.start --template=<模板编码> --form=@form.json [--title=<标题>] --confirm=true",
+      "description": { "zh": "按模板发起流程", "en": "Start a workflow from a template" },
+      "params": {
+        "template": { "required": true, "description": { "zh": "模板编码/ID", "en": "Template code or ID" } },
+        "form": { "description": { "zh": "JSON 表单；可用 @file.json", "en": "JSON form body; supports @file.json" } },
+        "title": { "description": { "zh": "流程标题", "en": "Workflow title" } },
+        "confirm": { "description": { "zh": "确认执行写操作", "en": "Confirm mutating operation" } },
+        "dryRun": { "description": { "zh": "只预览请求，不执行", "en": "Preview request without sending it" } },
+        "config": { "description": { "zh": "profile JSON 路径", "en": "Profile JSON path" } }
+      },
+      "since": "0.1.0"
+    },
+    "user.find": {
+      "usage": "seeyon-oa user.find <关键词> [--limit=20]",
+      "description": { "zh": "查找 OA 用户", "en": "Find OA users" },
+      "positional": "keyword",
+      "params": {
+        "limit": { "description": { "zh": "返回数量", "en": "Result limit" } },
+        "config": { "description": { "zh": "profile JSON 路径", "en": "Profile JSON path" } }
+      },
+      "since": "0.1.0"
+    },
+    "attachment.download": {
+      "usage": "seeyon-oa attachment.download <fileId> --path=<本地路径> [--force]",
+      "description": { "zh": "下载 OA 附件到本地", "en": "Download an OA attachment to a local file" },
+      "positional": "fileId",
+      "params": {
+        "path": { "required": true, "description": { "zh": "保存路径", "en": "Save path" } },
+        "force": { "description": { "zh": "覆盖已存在文件", "en": "Overwrite existing file" } },
+        "config": { "description": { "zh": "profile JSON 路径", "en": "Profile JSON path" } }
+      },
+      "since": "0.1.0"
+    },
+    "raw.request": {
+      "usage": "seeyon-oa raw.request <METHOD> <path> [--body='<json>'] [--query='<json>'] [--headers='<json>'] [--confirm=true]",
+      "description": { "zh": "调用原始 OA 接口，适合二开调试", "en": "Call a raw OA API endpoint for customization/debugging" },
+      "positional": "method",
+      "params": {
+        "path": { "description": { "zh": "接口路径", "en": "Endpoint path" } },
+        "body": { "description": { "zh": "JSON 请求体，支持 @file.json", "en": "JSON request body, supports @file.json" } },
+        "query": { "description": { "zh": "JSON query 参数", "en": "JSON query parameters" } },
+        "headers": { "description": { "zh": "JSON headers", "en": "JSON headers" } },
+        "confirm": { "description": { "zh": "非 GET 请求确认执行", "en": "Confirm non-GET request" } },
+        "dryRun": { "description": { "zh": "只预览请求，不执行", "en": "Preview request without sending it" } },
+        "config": { "description": { "zh": "profile JSON 路径", "en": "Profile JSON path" } }
+      },
+      "since": "0.1.0"
+    }
+  }
+}

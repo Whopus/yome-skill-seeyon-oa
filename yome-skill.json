@@ -1,0 +1,76 @@
+{
+  "$schema": "https://yome.work/schema/yome-skill.json",
+  "slug": "@yome/seeyon-oa",
+  "name": "致远 OA",
+  "description": "致远 OA / Seeyon 对接命令（待办查询、审批处理、流程状态、发起流程、查人、附件下载、原始接口请求）",
+  "domain": "seeyon-oa",
+  "version": "0.1.0",
+  "official": true,
+  "homepage": "https://yome.work/skills/@yome/seeyon-oa",
+  "repo": "https://github.com/Whopus/yome-skill-seeyon-oa",
+  "yome_min_version": "1.0.0",
+  "platforms": ["node", "macos", "linux", "windows"],
+  "delivery": {
+    "node": {
+      "backend": "ota",
+      "package": "backends/node",
+      "entry": "src/index.mjs",
+      "runtime": "node>=18",
+      "engine": "fetch",
+      "implements_signature": ">=1.0.0 <2.0.0"
+    }
+  },
+  "backends": {
+    "node-seeyon-oa-http": {
+      "runtime": "node",
+      "engine": "fetch",
+      "platforms": ["linux", "macos", "windows"],
+      "supports": [
+        "probe", "config.show",
+        "todo.list", "todo.get",
+        "workflow.status", "workflow.start",
+        "approve", "user.find",
+        "attachment.download", "raw.request"
+      ]
+    }
+  },
+  "adapters": {
+    "linux": { "prefer": ["node-seeyon-oa-http"] },
+    "macos": { "prefer": ["node-seeyon-oa-http"] },
+    "windows": { "prefer": ["node-seeyon-oa-http"] }
+  },
+  "ota_overlay": {
+    "signature_version": "1.0.0",
+    "viewer_version": "1.0.0",
+    "data_version": "1.0.0"
+  },
+  "capabilities": ["network", "fs:read", "fs:write"],
+  "system_capabilities": ["network", "fs:read", "fs:write"],
+  "permissions_summary": {
+    "zh": "访问客户致远 OA 接口，读取待办/流程/通讯录，按确认参数执行审批和流程发起，下载附件到本地文件",
+    "en": "Access a customer's Seeyon OA APIs, read todos/workflows/users, execute confirmed approval/workflow actions, and download attachments"
+  },
+  "l1": {
+    "when": "user wants to operate a Seeyon / 致远 OA system through Yome",
+    "entry": "seeyon-oa --help",
+    "effects": "sends HTTP requests to a configured OA base URL; approve/workflow.start require --confirm=true or --dry-run=true"
+  },
+  "tags": ["productivity", "office", "oa", "workflow", "approval", "seeyon"],
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Yome Official",
+    "github": "Whopus"
+  },
+  "commands": [
+    { "action": "probe", "desc": "检查 OA 连接和认证是否可用" },
+    { "action": "config.show", "desc": "显示当前配置（敏感字段脱敏）" },
+    { "action": "todo.list", "desc": "查询待办列表" },
+    { "action": "todo.get", "desc": "读取待办/审批详情" },
+    { "action": "approve", "desc": "处理审批：同意/驳回/转办/加签/撤回" },
+    { "action": "workflow.status", "desc": "查询流程实例状态" },
+    { "action": "workflow.start", "desc": "按模板发起流程" },
+    { "action": "user.find", "desc": "按姓名/工号/手机号等关键词查人" },
+    { "action": "attachment.download", "desc": "下载 OA 附件" },
+    { "action": "raw.request", "desc": "调试/二开接口的原始 HTTP 请求" }
+  ]
+}
